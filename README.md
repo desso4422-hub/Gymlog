@@ -22,6 +22,7 @@ certaines box) : `npx expo start --tunnel ngrok` contourne le problème.
 app/            écrans (expo-router)
   (tabs)/       Séance · Historique · Exercices · Réglages
   workout/[id]  séance en cours, plein écran au-dessus des onglets
+  routine/new   création d'une routine
 src/
   components/   composants partagés
   db/           schéma, migrations, seed, repositories typés
@@ -60,7 +61,7 @@ Les numéros de version sont gérés côté EAS (`appVersionSource: remote`).
 - [x] 2. Base SQLite + migrations + seed des exercices
 - [x] 3. Module `stats` (Epley, records, volume) + tests
 - [x] 4. Écran Séance en cours
-- [ ] 5. Accueil + routines
+- [x] 5. Accueil + routines
 - [ ] 6. Historique + fiche exercice
 - [ ] 7. Réglages (repos, export/import, reset)
 - [ ] 8. Finitions, icône, test sur téléphone

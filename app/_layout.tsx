@@ -42,6 +42,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         {/* La séance en cours couvre les onglets. */}
         <Stack.Screen name="workout/[id]" options={{ presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="routine/new" options={{ presentation: 'modal' }} />
       </Stack>
     </>
   );
