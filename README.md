@@ -24,6 +24,8 @@ app/            écrans (expo-router)
 src/
   components/   composants partagés
   db/           schéma, migrations, seed, repositories typés
+  stats/        Epley, records, volume, pré-remplissage (logique pure)
+  format.ts     mise en forme fr-FR (kg, volume, durées, dates)
   theme.ts      tokens de la maquette (couleurs, rayons, typo)
 ```
 
@@ -53,7 +55,7 @@ Les numéros de version sont gérés côté EAS (`appVersionSource: remote`).
 
 - [x] 1. Squelette : thème, polices, 4 onglets
 - [x] 2. Base SQLite + migrations + seed des exercices
-- [ ] 3. Module `stats` (Epley, records, volume) + tests
+- [x] 3. Module `stats` (Epley, records, volume) + tests
 - [ ] 4. Écran Séance en cours
 - [ ] 5. Accueil + routines
 - [ ] 6. Historique + fiche exercice
