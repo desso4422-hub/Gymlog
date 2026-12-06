@@ -22,6 +22,24 @@ src/
   theme.ts      tokens de la maquette (couleurs, rayons, typo)
 ```
 
+## Build APK (EAS)
+
+Compte gratuit sur [expo.dev](https://expo.dev), puis :
+
+```
+eas login                              # une fois
+eas init                               # lie le projet, écrit extra.eas.projectId
+eas build -p android --profile preview # APK, lien de téléchargement à la fin
+```
+
+Au premier build Android, EAS propose de générer un keystore : accepter
+(il est conservé sur le compte Expo, ne pas le perdre — il signe toutes les
+mises à jour de l'app).
+
+Profils (`eas.json`) : `preview` = APK à installer à la main (sources inconnues
+à autoriser sur le téléphone), `production` = AAB pour le Play Store.
+Les numéros de version sont gérés côté EAS (`appVersionSource: remote`).
+
 ## Avancement
 
 - [x] 1. Squelette : thème, polices, 4 onglets
