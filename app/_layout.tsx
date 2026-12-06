@@ -40,6 +40,8 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.bg },
         }}>
         <Stack.Screen name="(tabs)" />
+        {/* La séance en cours couvre les onglets. */}
+        <Stack.Screen name="workout/[id]" options={{ presentation: 'fullScreenModal' }} />
       </Stack>
     </>
   );

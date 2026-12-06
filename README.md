@@ -21,10 +21,13 @@ certaines box) : `npx expo start --tunnel ngrok` contourne le problème.
 ```
 app/            écrans (expo-router)
   (tabs)/       Séance · Historique · Exercices · Réglages
+  workout/[id]  séance en cours, plein écran au-dessus des onglets
 src/
   components/   composants partagés
   db/           schéma, migrations, seed, repositories typés
   stats/        Epley, records, volume, pré-remplissage (logique pure)
+  store/        séance en cours et minuteur de repos (zustand)
+  parse.ts      saisie des poids et reps au clavier français
   format.ts     mise en forme fr-FR (kg, volume, durées, dates)
   theme.ts      tokens de la maquette (couleurs, rayons, typo)
 ```
@@ -56,7 +59,7 @@ Les numéros de version sont gérés côté EAS (`appVersionSource: remote`).
 - [x] 1. Squelette : thème, polices, 4 onglets
 - [x] 2. Base SQLite + migrations + seed des exercices
 - [x] 3. Module `stats` (Epley, records, volume) + tests
-- [ ] 4. Écran Séance en cours
+- [x] 4. Écran Séance en cours
 - [ ] 5. Accueil + routines
 - [ ] 6. Historique + fiche exercice
 - [ ] 7. Réglages (repos, export/import, reset)
