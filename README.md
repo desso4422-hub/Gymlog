@@ -10,7 +10,11 @@ npm install
 npm start          # Expo Go / development build
 npm run web        # aperçu navigateur
 npm run typecheck  # tsc --noEmit
+npm test           # schéma SQL, via le SQLite intégré à Node 22
 ```
+
+Le téléphone ne joint pas toujours Metro en Wi-Fi (isolation des clients sur
+certaines box) : `npx expo start --tunnel ngrok` contourne le problème.
 
 ## Structure
 
@@ -19,8 +23,13 @@ app/            écrans (expo-router)
   (tabs)/       Séance · Historique · Exercices · Réglages
 src/
   components/   composants partagés
+  db/           schéma, migrations, seed, repositories typés
   theme.ts      tokens de la maquette (couleurs, rayons, typo)
 ```
+
+Les exercices livrés ont un id en slug stable (`ex-pec-deck`), pour survivre à
+une réinstallation et à un import JSON sans doublon. Tout ce qui est créé à
+l'exécution reçoit un UUID.
 
 ## Build APK (EAS)
 
@@ -43,7 +52,7 @@ Les numéros de version sont gérés côté EAS (`appVersionSource: remote`).
 ## Avancement
 
 - [x] 1. Squelette : thème, polices, 4 onglets
-- [ ] 2. Base SQLite + migrations + seed des exercices
+- [x] 2. Base SQLite + migrations + seed des exercices
 - [ ] 3. Module `stats` (Epley, records, volume) + tests
 - [ ] 4. Écran Séance en cours
 - [ ] 5. Accueil + routines
