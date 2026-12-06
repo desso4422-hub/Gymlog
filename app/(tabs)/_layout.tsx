@@ -1,0 +1,37 @@
+import type { ColorValue } from 'react-native';
+import { Tabs } from 'expo-router';
+
+import { TabIcon, type TabName } from '@/components/TabIcon';
+import { colors, type as t } from '@/theme';
+
+const icon =
+  (name: TabName) =>
+  ({ color }: { color: ColorValue }) => <TabIcon name={name} color={color} />;
+
+export default function TabsLayout() {
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarLabelStyle: t.tab,
+        tabBarStyle: {
+          backgroundColor: colors.tabBar,
+          borderTopColor: colors.separator,
+          borderTopWidth: 1,
+          height: 76,
+          paddingTop: 8,
+        },
+        sceneStyle: { backgroundColor: colors.bg },
+      }}>
+      <Tabs.Screen name="index" options={{ title: 'Séance', tabBarIcon: icon('workout') }} />
+      <Tabs.Screen name="history" options={{ title: 'Historique', tabBarIcon: icon('history') }} />
+      <Tabs.Screen
+        name="exercises"
+        options={{ title: 'Exercices', tabBarIcon: icon('exercises') }}
+      />
+      <Tabs.Screen name="settings" options={{ title: 'Réglages', tabBarIcon: icon('settings') }} />
+    </Tabs>
+  );
+}

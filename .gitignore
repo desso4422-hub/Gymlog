@@ -1,11 +1,25 @@
 # dependencies
 node_modules/
 
-# build output
+# Expo
+.expo/
 dist/
-build/
-.next/
-out/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+
+# generated native folders
+/ios
+/android
+.kotlin/
+
+# native secrets
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
 
 # env
 .env
@@ -14,10 +28,17 @@ out/
 
 # logs
 *.log
-npm-debug.log*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# typescript
+*.tsbuildinfo
 
 # editor / OS
-.vscode/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
 .idea/
 .DS_Store
 Thumbs.db
