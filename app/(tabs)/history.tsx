@@ -1,9 +1,10 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
+import { deleteWorkout } from '@/db/workouts';
 import {
   listWorkoutSummaries,
   workoutDaysInRange,
@@ -54,9 +55,21 @@ function WeekStrip({ days }: { days: boolean[] }) {
   );
 }
 
-function WorkoutCard({ workout }: { workout: WorkoutSummary }) {
+function WorkoutCard({
+  workout,
+  onDelete,
+}: {
+  workout: WorkoutSummary;
+  onDelete: () => void;
+}) {
   return (
-    <View style={styles.card}>
+    <Pressable
+      style={styles.card}
+      onLongPress={onDelete}
+      accessibilityRole="button"
+      accessibilityLabel={`Séance ${workout.name} du ${formatDate(
+        workout.startedAt,
+      )}. Appui long pour supprimer.`}>
       <View style={styles.cardHead}>
         <Text style={styles.name}>{workout.name}</Text>
         <Text style={t.caption}>{formatDate(workout.startedAt)}</Text>
@@ -77,7 +90,7 @@ function WorkoutCard({ workout }: { workout: WorkoutSummary }) {
           ))}
         </View>
       )}
-    </View>
+    </Pressable>
   );
 }
 
@@ -86,19 +99,41 @@ export default function HistoryScreen() {
   const [days, setDays] = useState<boolean[]>(() => Array(7).fill(false));
   const [error, setError] = useState<string | null>(null);
 
-  useFocusEffect(
-    useCallback(() => {
-      const start = weekStart();
-      Promise.all([listWorkoutSummaries(), workoutDaysInRange(start, start + WEEK_MS)])
-        .then(([list, dates]) => {
-          const week = Array<boolean>(7).fill(false);
-          for (const d of dates) week[dayIndex(d)] = true;
-          setWorkouts(list);
-          setDays(week);
-          setError(null);
-        })
-        .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-    }, []),
+  const refresh = useCallback(() => {
+    const start = weekStart();
+    Promise.all([listWorkoutSummaries(), workoutDaysInRange(start, start + WEEK_MS)])
+      .then(([list, dates]) => {
+        const week = Array<boolean>(7).fill(false);
+        for (const d of dates) week[dayIndex(d)] = true;
+        setWorkouts(list);
+        setDays(week);
+        setError(null);
+      })
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+  }, []);
+
+  useFocusEffect(refresh);
+
+  const confirmDelete = useCallback(
+    (workout: WorkoutSummary) => {
+      Alert.alert(
+        'Supprimer cette séance ?',
+        `« ${workout.name} » du ${formatDate(workout.startedAt)} sera définitivement perdue.`,
+        [
+          { text: 'Annuler', style: 'cancel' },
+          {
+            text: 'Supprimer',
+            style: 'destructive',
+            onPress: () => {
+              deleteWorkout(workout.id)
+                .then(refresh)
+                .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+            },
+          },
+        ],
+      );
+    },
+    [refresh],
   );
 
   if (error) {
@@ -130,7 +165,9 @@ export default function HistoryScreen() {
             auras terminé une.
           </Text>
         }
-        renderItem={({ item }) => <WorkoutCard workout={item} />}
+        renderItem={({ item }) => (
+          <WorkoutCard workout={item} onDelete={() => confirmDelete(item)} />
+        )}
       />
     </Screen>
   );

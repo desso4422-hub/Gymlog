@@ -54,6 +54,17 @@ CREATE INDEX idx_routine_items_routine ON routine_items(routine_id);
 `;
 
 /**
+ * v2 — réglages de l'application, en clé/valeur pour ne plus avoir à migrer
+ * le schéma à chaque nouveau réglage.
+ */
+export const SCHEMA_V2 = `
+CREATE TABLE settings (
+  key    TEXT PRIMARY KEY NOT NULL,
+  value  TEXT NOT NULL
+);
+`;
+
+/**
  * Migrations versionnées via `PRAGMA user_version`.
  * Une migration = un élément du tableau. Ne jamais en modifier une déjà
  * publiée : en ajouter une nouvelle à la suite.
@@ -62,6 +73,10 @@ const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
   // v1 — schéma initial
   async (db) => {
     await db.execAsync(SCHEMA_V1);
+  },
+  // v2 — table des réglages
+  async (db) => {
+    await db.execAsync(SCHEMA_V2);
   },
 ];
 

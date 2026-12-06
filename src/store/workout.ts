@@ -3,13 +3,11 @@ import { create } from 'zustand';
 
 import { addExerciseToWorkout, addSet, deleteSet, getWorkout, renameWorkout, updateSet } from '@/db/workouts';
 import { best1RMBefore, lastSessionSets } from '@/db/history';
+import { DEFAULT_REST, getRestDuration, setRestDuration } from '@/db/settings';
 import type { WorkoutDetail } from '@/db/workouts';
 import { est1RM, isRecord, placeholderFor, volume, type ScoredSet } from '@/stats';
 
 import { cancelRestEnd, scheduleRestEnd, vibrateRestEnd } from './rest';
-
-/** Durée de repos par défaut, en secondes. Réglable à l'étape 7. */
-export const DEFAULT_REST = 90;
 
 type Rest = {
   /** Epoch ms de fin de repos, null quand aucun repos n'est en cours. */
@@ -38,6 +36,10 @@ type State = {
   appendSet: (workoutExerciseId: string) => Promise<void>;
   removeSet: (setId: string) => Promise<void>;
   addExercises: (exerciseIds: string[]) => Promise<void>;
+  /** Relit la durée de repos choisie dans les réglages. */
+  loadRestDuration: () => Promise<void>;
+  /** Change la durée par défaut et la retient. */
+  saveRestDuration: (seconds: number) => Promise<number>;
   startRest: (seconds?: number) => Promise<void>;
   adjustRest: (delta: number) => Promise<void>;
   stopRest: () => Promise<void>;
@@ -72,6 +74,7 @@ export const useWorkout = create<State>((set, get) => ({
         set({ workout: null, loading: false, error: 'Séance introuvable.' });
         return;
       }
+      await get().loadRestDuration();
       const ids = [...new Set(workout.exercises.map((e) => e.exerciseId))];
       const previous: Record<string, ScoredSet[]> = {};
       const bests: Record<string, number | null> = {};
@@ -212,6 +215,21 @@ export const useWorkout = create<State>((set, get) => ({
       await addSet(weId);
     }
     await get().load(w.id);
+  },
+
+  async loadRestDuration() {
+    // Un réglage illisible ne doit pas empêcher de s'entraîner.
+    try {
+      set({ restDuration: await getRestDuration() });
+    } catch {
+      set({ restDuration: DEFAULT_REST });
+    }
+  },
+
+  async saveRestDuration(seconds) {
+    const value = await setRestDuration(seconds);
+    set({ restDuration: value });
+    return value;
   },
 
   async startRest(seconds) {
