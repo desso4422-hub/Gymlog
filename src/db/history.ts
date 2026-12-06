@@ -1,7 +1,7 @@
 import type { ScoredSet } from '@/stats';
 
 import { getDb } from './index';
-import { SQL_EST_1RM } from './sql';
+import { SQL_EST_1RM, sqlWorkoutSummary } from './sql';
 
 type Row = { weight: number; reps: number };
 
@@ -117,4 +117,89 @@ export async function exerciseHistory(
     }
   }
   return sessions;
+}
+
+export type WorkoutExerciseSummary = {
+  name: string;
+  /** Séries validées. */
+  sets: number;
+  /** Charge la plus lourde de la séance, null si tout était au poids du corps. */
+  topWeight: number | null;
+};
+
+export type WorkoutSummary = {
+  id: string;
+  name: string;
+  startedAt: number;
+  endedAt: number;
+  volume: number;
+  exercises: WorkoutExerciseSummary[];
+};
+
+/**
+ * Séances terminées avec leur résumé, de la plus récente à la plus ancienne.
+ * Deux requêtes seulement : les séances, puis une agrégation par exercice
+ * pour toutes ces séances d'un coup.
+ */
+export async function listWorkoutSummaries(limit = 50): Promise<WorkoutSummary[]> {
+  const db = await getDb();
+  const workouts = await db.getAllAsync<{
+    id: string;
+    name: string;
+    started_at: number;
+    ended_at: number;
+  }>(
+    `SELECT id, name, started_at, ended_at
+     FROM workouts
+     WHERE ended_at IS NOT NULL
+     ORDER BY started_at DESC
+     LIMIT ?`,
+    limit,
+  );
+  if (workouts.length === 0) return [];
+
+  const ids = workouts.map((w) => w.id);
+  const rows = await db.getAllAsync<{
+    workout_id: string;
+    name: string;
+    n: number;
+    top: number | null;
+    vol: number | null;
+  }>(sqlWorkoutSummary(ids.length), ...ids);
+
+  const byWorkout = new Map<string, { volume: number; exercises: WorkoutExerciseSummary[] }>();
+  for (const r of rows) {
+    const entry = byWorkout.get(r.workout_id) ?? { volume: 0, exercises: [] };
+    entry.volume += r.vol ?? 0;
+    entry.exercises.push({ name: r.name, sets: r.n, topWeight: r.top });
+    byWorkout.set(r.workout_id, entry);
+  }
+
+  return workouts.map((w) => {
+    const entry = byWorkout.get(w.id);
+    return {
+      id: w.id,
+      name: w.name,
+      startedAt: w.started_at,
+      endedAt: w.ended_at,
+      volume: entry?.volume ?? 0,
+      exercises: entry?.exercises ?? [],
+    };
+  });
+}
+
+/**
+ * Dates de début des séances terminées dans l'intervalle `[from, to)`.
+ * Alimente la bande de la semaine.
+ */
+export async function workoutDaysInRange(from: number, to: number): Promise<number[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ started_at: number }>(
+    `SELECT started_at FROM workouts
+     WHERE ended_at IS NOT NULL AND started_at >= ? AND started_at < ?
+     ORDER BY started_at`,
+    from,
+    to,
+  );
+  return rows.map((r) => r.started_at);
 }

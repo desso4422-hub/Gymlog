@@ -1,5 +1,6 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, SectionList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, SectionList, StyleSheet, Text } from 'react-native';
 
 import { Screen } from '@/components/Screen';
 import { listExercises } from '@/db/exercises';
@@ -55,9 +56,15 @@ export default function ExercisesScreen() {
           <Text style={[t.h2, styles.header]}>{section.title.toUpperCase()}</Text>
         )}
         renderItem={({ item }) => (
-          <View style={styles.row}>
+          <Pressable
+            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            accessibilityRole="button"
+            accessibilityLabel={`Fiche de ${item.name}`}
+            onPress={() =>
+              router.push({ pathname: '/exercises/[id]', params: { id: item.id } })
+            }>
             <Text style={t.label}>{item.name}</Text>
-          </View>
+          </Pressable>
         )}
       />
     </Screen>
@@ -67,6 +74,7 @@ export default function ExercisesScreen() {
 const styles = StyleSheet.create({
   list: { paddingBottom: spacing.gap, gap: 8 },
   header: { marginTop: spacing.cardGap },
+  rowPressed: { backgroundColor: colors.surfaceHigh },
   row: {
     minHeight: 44,
     justifyContent: 'center',

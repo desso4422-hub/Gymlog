@@ -36,3 +36,17 @@ export function formatDate(epochMs: number): string {
 /** `24 × 10` — résumé d'une série. */
 export const formatSet = (weight: number, reps: number): string =>
   `${formatKg(weight)} × ${reps}`;
+
+/** Minuit du lundi de la semaine contenant `now` (la semaine commence lundi en fr-FR). */
+export function weekStart(now: number = Date.now()): number {
+  const d = new Date(now);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.getTime();
+}
+
+/** 0 = lundi … 6 = dimanche. */
+export const dayIndex = (epochMs: number): number => (new Date(epochMs).getDay() + 6) % 7;
+
+/** Initiales des jours, de lundi à dimanche. */
+export const DAY_INITIALS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'] as const;
