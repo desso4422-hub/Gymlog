@@ -14,7 +14,7 @@
     "android": {
       "package": "com.desso.gymlog",
       "adaptiveIcon": {
-        "backgroundColor": "#FF9F1C",
+        "backgroundColor": "#0E0F11",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
