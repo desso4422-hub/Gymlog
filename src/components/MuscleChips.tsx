@@ -33,14 +33,16 @@ export function MuscleChips({
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', gap: 8, paddingVertical: 2 },
   chip: {
-    height: 38,
-    paddingHorizontal: 14,
-    borderRadius: radius.buttonSm,
-    backgroundColor: colors.surfaceHigh,
+    height: 44,
+    paddingHorizontal: 18,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.separator,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chipOn: { backgroundColor: colors.accent },
-  chipText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
-  chipTextOn: { color: colors.onAccent },
+  chipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  chipText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
+  chipTextOn: { fontFamily: fonts.bold, color: colors.onAccent },
 });

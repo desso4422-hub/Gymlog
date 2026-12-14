@@ -57,10 +57,10 @@ export function RestBar({ endsAt, onAdjust, onSkip, onElapsed }: Props) {
         </Pressable>
         <Pressable
           onPress={onSkip}
-          style={styles.button}
+          style={[styles.button, styles.skip]}
           accessibilityRole="button"
           accessibilityLabel="Passer le repos">
-          <Text style={styles.buttonText}>Passer</Text>
+          <Text style={[styles.buttonText, styles.skipText]}>Passer</Text>
         </Pressable>
       </View>
     </View>
@@ -96,4 +96,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
+  skip: { backgroundColor: colors.accent },
+  skipText: { fontFamily: fonts.bold, color: colors.onAccent },
 });
