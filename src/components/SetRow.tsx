@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { formatSet } from '@/format';
@@ -20,13 +20,18 @@ type Props = {
 };
 
 function SetRowBase({ set, index, previous, isRecord, onChange, onToggle, onLongPress }: Props) {
-  const [weight, setWeight] = useState(display(set.weight));
-  const [reps, setReps] = useState(display(set.reps));
+  // Les champs gardent le texte tapé, parce que « 26, » n'est pas encore un
+  // nombre. Ils doivent quand même suivre le store quand il écrit à notre
+  // place : valider une série vide reprend les valeurs de la séance précédente.
+  const [weight, setWeight] = useState(() => display(set.weight));
+  const [reps, setReps] = useState(() => display(set.reps));
+  const [mirrored, setMirrored] = useState({ weight: set.weight, reps: set.reps });
 
-  // La validation d'une série vide reprend les valeurs précédentes : on
-  // resynchronise les champs quand le store les a remplies.
-  useEffect(() => setWeight(display(set.weight)), [set.weight]);
-  useEffect(() => setReps(display(set.reps)), [set.reps]);
+  if (mirrored.weight !== set.weight || mirrored.reps !== set.reps) {
+    setMirrored({ weight: set.weight, reps: set.reps });
+    setWeight(display(set.weight));
+    setReps(display(set.reps));
+  }
 
   return (
     <View style={[styles.row, set.done && styles.rowDone]}>

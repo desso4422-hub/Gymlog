@@ -1,3 +1,4 @@
+import { AndroidImportance } from 'expo-notifications';
 import * as Notifications from 'expo-notifications';
 import { Platform, Vibration } from 'react-native';
 
@@ -27,7 +28,7 @@ async function configure(): Promise<void> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: 'Fin de repos',
-      importance: Notifications.AndroidImportance.HIGH,
+      importance: AndroidImportance.HIGH,
       vibrationPattern: [0, 300, 150, 300],
       sound: 'default',
     });

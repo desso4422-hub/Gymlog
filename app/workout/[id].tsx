@@ -45,7 +45,7 @@ export default function WorkoutScreen() {
   } = useWorkout();
 
   const [picker, setPicker] = useState(false);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
 
   // L'écran reste allumé pendant la séance.
   useKeepAwake();
@@ -82,7 +82,8 @@ export default function WorkoutScreen() {
 
   function finish() {
     if (!workout) return;
-    const totals = workoutTotals(workout, Date.now());
+    // `now` avance chaque seconde ; seule la durée en dépend, pas le résumé.
+    const totals = workoutTotals(workout, now);
 
     if (totals.doneSets === 0) {
       Alert.alert('Aucune série validée', 'Veux-tu abandonner cette séance ?', [

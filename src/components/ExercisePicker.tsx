@@ -27,7 +27,20 @@ type Props = {
   onConfirm: (exerciseIds: string[]) => void;
 };
 
+/**
+ * Le contenu n'est monté que pendant que la fenêtre est ouverte : chaque
+ * ouverture repart d'une recherche et d'une sélection vides, sans avoir à
+ * remettre l'état à zéro à la main.
+ */
 export function ExercisePicker({ visible, onClose, onConfirm }: Props) {
+  return (
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose} transparent={false}>
+      {visible ? <PickerBody onClose={onClose} onConfirm={onConfirm} /> : null}
+    </Modal>
+  );
+}
+
+function PickerBody({ onClose, onConfirm }: Omit<Props, 'visible'>) {
   const [exercises, setExercises] = useState<Exercise[] | null>(null);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
@@ -36,15 +49,10 @@ export function ExercisePicker({ visible, onClose, onConfirm }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!visible) return;
-    setQuery('');
-    setSelected([]);
-    setCreating(false);
-    setError(null);
     listExercises()
       .then(setExercises)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-  }, [visible]);
+  }, []);
 
   const sections = useMemo(() => {
     if (!exercises) return [];
@@ -81,111 +89,109 @@ export function ExercisePicker({ visible, onClose, onConfirm }: Props) {
   }
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose} transparent={false}>
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <KeyboardAvoidingView
-          style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <View style={styles.header}>
-            <Pressable
-              onPress={onClose}
-              style={styles.iconButton}
-              accessibilityRole="button"
-              accessibilityLabel="Fermer">
-              <Icon name="close" color={colors.text} size={22} />
-            </Pressable>
-            <Text style={styles.headerTitle}>Ajouter un exercice</Text>
-            <Pressable
-              onPress={() => onConfirm(selected)}
-              disabled={selected.length === 0}
-              style={[styles.confirm, selected.length === 0 && styles.confirmOff]}
-              accessibilityRole="button"
-              accessibilityLabel={`Ajouter ${selected.length} exercice${selected.length > 1 ? 's' : ''}`}>
-              <Text style={styles.confirmText}>
-                Ajouter{selected.length > 0 ? ` (${selected.length})` : ''}
-              </Text>
-            </Pressable>
-          </View>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <View style={styles.header}>
+          <Pressable
+            onPress={onClose}
+            style={styles.iconButton}
+            accessibilityRole="button"
+            accessibilityLabel="Fermer">
+            <Icon name="close" color={colors.text} size={22} />
+          </Pressable>
+          <Text style={styles.headerTitle}>Ajouter un exercice</Text>
+          <Pressable
+            onPress={() => onConfirm(selected)}
+            disabled={selected.length === 0}
+            style={[styles.confirm, selected.length === 0 && styles.confirmOff]}
+            accessibilityRole="button"
+            accessibilityLabel={`Ajouter ${selected.length} exercice${selected.length > 1 ? 's' : ''}`}>
+            <Text style={styles.confirmText}>
+              Ajouter{selected.length > 0 ? ` (${selected.length})` : ''}
+            </Text>
+          </Pressable>
+        </View>
 
-          <View style={styles.searchRow}>
-            <Icon name="search" color={colors.textMuted} size={18} />
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Rechercher"
-              placeholderTextColor={colors.textMuted}
-              style={styles.search}
-              autoCorrect={false}
-              accessibilityLabel="Rechercher un exercice"
-            />
-          </View>
+        <View style={styles.searchRow}>
+          <Icon name="search" color={colors.textMuted} size={18} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Rechercher"
+            placeholderTextColor={colors.textMuted}
+            style={styles.search}
+            autoCorrect={false}
+            accessibilityLabel="Rechercher un exercice"
+          />
+        </View>
 
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+        {error ? <Text style={styles.error}>{error}</Text> : null}
 
-          {!exercises ? (
-            <ActivityIndicator color={colors.accent} style={styles.loader} />
-          ) : (
-            <SectionList
-              sections={sections}
-              keyExtractor={(e) => e.id}
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={styles.list}
-              stickySectionHeadersEnabled={false}
-              ListEmptyComponent={
-                query.trim().length > 0 ? (
-                  <Text style={[t.bodyMuted, styles.empty]}>
-                    Aucun exercice ne porte ce nom. Crée-le ci-dessous, il restera dans ta liste.
-                  </Text>
-                ) : undefined
-              }
-              renderSectionHeader={({ section }) => (
-                <Text style={[t.h2, styles.sectionHeader]}>{section.title.toUpperCase()}</Text>
-              )}
-              renderItem={({ item }) => {
-                const on = selected.includes(item.id);
-                return (
-                  <Pressable
-                    onPress={() => toggle(item.id)}
-                    style={[styles.row, on && styles.rowOn]}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: on }}>
-                    <Text style={[t.label, on && styles.rowOnText]}>{item.name}</Text>
-                    {on ? <Icon name="check" color={colors.accent} size={20} strokeWidth={3} /> : null}
-                  </Pressable>
-                );
-              }}
-              ListFooterComponent={
-                query.trim().length > 0 && !exactMatch ? (
-                  <View style={styles.create}>
-                    {creating ? (
-                      <>
-                        <Text style={t.bodyMuted}>Muscle de « {query.trim()} »</Text>
-                        <MuscleChips value={newMuscle} onChange={setNewMuscle} />
-                        <Pressable
-                          onPress={create}
-                          style={styles.createButton}
-                          accessibilityRole="button"
-                          accessibilityLabel={`Créer l’exercice ${query.trim()}`}>
-                          <Text style={styles.createButtonText}>Créer l’exercice</Text>
-                        </Pressable>
-                      </>
-                    ) : (
+        {!exercises ? (
+          <ActivityIndicator color={colors.accent} style={styles.loader} />
+        ) : (
+          <SectionList
+            sections={sections}
+            keyExtractor={(e) => e.id}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.list}
+            stickySectionHeadersEnabled={false}
+            ListEmptyComponent={
+              query.trim().length > 0 ? (
+                <Text style={[t.bodyMuted, styles.empty]}>
+                  Aucun exercice ne porte ce nom. Crée-le ci-dessous, il restera dans ta liste.
+                </Text>
+              ) : undefined
+            }
+            renderSectionHeader={({ section }) => (
+              <Text style={[t.h2, styles.sectionHeader]}>{section.title.toUpperCase()}</Text>
+            )}
+            renderItem={({ item }) => {
+              const on = selected.includes(item.id);
+              return (
+                <Pressable
+                  onPress={() => toggle(item.id)}
+                  style={[styles.row, on && styles.rowOn]}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}>
+                  <Text style={[t.label, on && styles.rowOnText]}>{item.name}</Text>
+                  {on ? <Icon name="check" color={colors.accent} size={20} strokeWidth={3} /> : null}
+                </Pressable>
+              );
+            }}
+            ListFooterComponent={
+              query.trim().length > 0 && !exactMatch ? (
+                <View style={styles.create}>
+                  {creating ? (
+                    <>
+                      <Text style={t.bodyMuted}>Muscle de « {query.trim()} »</Text>
+                      <MuscleChips value={newMuscle} onChange={setNewMuscle} />
                       <Pressable
-                        onPress={() => setCreating(true)}
+                        onPress={create}
                         style={styles.createButton}
                         accessibilityRole="button"
                         accessibilityLabel={`Créer l’exercice ${query.trim()}`}>
-                        <Text style={styles.createButtonText}>+ Créer « {query.trim()} »</Text>
+                        <Text style={styles.createButtonText}>Créer l’exercice</Text>
                       </Pressable>
-                    )}
-                  </View>
-                ) : undefined
-              }
-            />
-          )}
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </Modal>
+                    </>
+                  ) : (
+                    <Pressable
+                      onPress={() => setCreating(true)}
+                      style={styles.createButton}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Créer l’exercice ${query.trim()}`}>
+                      <Text style={styles.createButtonText}>+ Créer « {query.trim()} »</Text>
+                    </Pressable>
+                  )}
+                </View>
+              ) : undefined
+            }
+          />
+        )}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 

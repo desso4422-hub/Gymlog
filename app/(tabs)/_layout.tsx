@@ -4,9 +4,12 @@ import { Tabs } from 'expo-router';
 import { TabIcon, type TabName } from '@/components/TabIcon';
 import { colors, type as t } from '@/theme';
 
-const icon =
-  (name: TabName) =>
-  ({ color }: { color: ColorValue }) => <TabIcon name={name} color={color} />;
+/** Le composant est nommé : React a besoin d'un nom pour l'afficher dans ses outils. */
+function icon(name: TabName) {
+  const TabBarIcon = ({ color }: { color: ColorValue }) => <TabIcon name={name} color={color} />;
+  TabBarIcon.displayName = `TabBarIcon(${name})`;
+  return TabBarIcon;
+}
 
 export default function TabsLayout() {
   return (
