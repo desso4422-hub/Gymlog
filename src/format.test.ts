@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   DAY_INITIALS,
   dayIndex,
+  fold,
   weekStart,
   formatDuration,
   formatKg,
@@ -75,4 +76,14 @@ test('un lundi est son propre début de semaine', () => {
 
 test('les initiales vont de lundi à dimanche', () => {
   assert.deepEqual([...DAY_INITIALS], ['L', 'M', 'M', 'J', 'V', 'S', 'D']);
+});
+
+test('fold ignore la casse, les accents et les espaces autour', () => {
+  assert.equal(fold('  Développé Incliné  '), 'developpe incline');
+  assert.equal(fold('ÉLÉVATIONS'), fold('elevations'));
+  assert.equal(fold('Curl marteau'), fold('curl marteau'));
+});
+
+test('fold ne confond pas deux exercices différents', () => {
+  assert.notEqual(fold('Curl marteau'), fold('Curl barre'));
 });

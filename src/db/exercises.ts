@@ -1,3 +1,5 @@
+import { fold } from '@/format';
+
 import { getDb, newId } from './index';
 import type { Exercise, Muscle } from './types';
 
@@ -28,12 +30,21 @@ export async function getExercise(id: string): Promise<Exercise | null> {
   return row ? toExercise(row) : null;
 }
 
-/** Crée un exercice personnel. Le nom est obligatoire. */
+/**
+ * Crée un exercice personnel. Le nom est obligatoire et doit être nouveau :
+ * un doublon à l'accent près éparpillerait l'historique sur deux exercices.
+ */
 export async function createExercise(name: string, muscle: Muscle): Promise<Exercise> {
   const trimmed = name.trim();
   if (!trimmed) throw new Error('Le nom de l’exercice est obligatoire.');
 
   const db = await getDb();
+  const existing = await db.getAllAsync<{ name: string }>('SELECT name FROM exercises');
+  const clash = existing.find((e) => fold(e.name) === fold(trimmed));
+  if (clash) {
+    throw new Error(`« ${clash.name} » existe déjà dans ta liste.`);
+  }
+
   const exercise: Exercise = { id: newId(), name: trimmed, muscle, custom: true };
   await db.runAsync(
     'INSERT INTO exercises (id, name, muscle, custom) VALUES (?, ?, ?, 1)',

@@ -5,7 +5,6 @@ import {
   Modal,
   Platform,
   Pressable,
-  ScrollView,
   SectionList,
   StyleSheet,
   Text,
@@ -16,16 +15,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { createExercise, listExercises } from '@/db/exercises';
 import { MUSCLES, type Exercise, type Muscle } from '@/db/types';
+import { fold } from '@/format';
 import { colors, fonts, hitSize, radius, spacing, type as t } from '@/theme';
 
 import { Icon } from './Icon';
-
-/** Insensible à la casse et aux accents : « developpe » trouve « Développé ». */
-const fold = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+import { MuscleChips } from './MuscleChips';
 
 type Props = {
   visible: boolean;
@@ -137,6 +131,13 @@ export function ExercisePicker({ visible, onClose, onConfirm }: Props) {
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={styles.list}
               stickySectionHeadersEnabled={false}
+              ListEmptyComponent={
+                query.trim().length > 0 ? (
+                  <Text style={[t.bodyMuted, styles.empty]}>
+                    Aucun exercice ne porte ce nom. Crée-le ci-dessous, il restera dans ta liste.
+                  </Text>
+                ) : undefined
+              }
               renderSectionHeader={({ section }) => (
                 <Text style={[t.h2, styles.sectionHeader]}>{section.title.toUpperCase()}</Text>
               )}
@@ -159,29 +160,21 @@ export function ExercisePicker({ visible, onClose, onConfirm }: Props) {
                     {creating ? (
                       <>
                         <Text style={t.bodyMuted}>Muscle de « {query.trim()} »</Text>
-                        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                          <View style={styles.chips}>
-                            {MUSCLES.map((m) => (
-                              <Pressable
-                                key={m}
-                                onPress={() => setNewMuscle(m)}
-                                style={[styles.chip, newMuscle === m && styles.chipOn]}
-                                accessibilityRole="radio"
-                                accessibilityState={{ selected: newMuscle === m }}>
-                                <Text
-                                  style={[styles.chipText, newMuscle === m && styles.chipTextOn]}>
-                                  {m}
-                                </Text>
-                              </Pressable>
-                            ))}
-                          </View>
-                        </ScrollView>
-                        <Pressable onPress={create} style={styles.createButton}>
+                        <MuscleChips value={newMuscle} onChange={setNewMuscle} />
+                        <Pressable
+                          onPress={create}
+                          style={styles.createButton}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Créer l’exercice ${query.trim()}`}>
                           <Text style={styles.createButtonText}>Créer l’exercice</Text>
                         </Pressable>
                       </>
                     ) : (
-                      <Pressable onPress={() => setCreating(true)} style={styles.createButton}>
+                      <Pressable
+                        onPress={() => setCreating(true)}
+                        style={styles.createButton}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Créer l’exercice ${query.trim()}`}>
                         <Text style={styles.createButtonText}>+ Créer « {query.trim()} »</Text>
                       </Pressable>
                     )}
@@ -245,19 +238,8 @@ const styles = StyleSheet.create({
   },
   rowOn: { backgroundColor: 'rgba(163, 230, 53, 0.12)' },
   rowOnText: { color: colors.accent },
+  empty: { marginTop: spacing.gap },
   create: { gap: 10, marginTop: spacing.gap },
-  chips: { flexDirection: 'row', gap: 8 },
-  chip: {
-    height: 38,
-    paddingHorizontal: 14,
-    borderRadius: radius.buttonSm,
-    backgroundColor: colors.surfaceHigh,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chipOn: { backgroundColor: colors.accent },
-  chipText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
-  chipTextOn: { color: colors.onAccent },
   createButton: {
     height: hitSize,
     borderRadius: radius.buttonSm,

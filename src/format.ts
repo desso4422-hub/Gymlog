@@ -50,3 +50,14 @@ export const dayIndex = (epochMs: number): number => (new Date(epochMs).getDay()
 
 /** Initiales des jours, de lundi à dimanche. */
 export const DAY_INITIALS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'] as const;
+
+/**
+ * Normalise un texte pour comparer ou rechercher : insensible à la casse et
+ * aux accents, « developpe » retrouve « Développé ».
+ */
+export const fold = (s: string): string =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .trim()
+    .toLowerCase();
