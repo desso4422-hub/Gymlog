@@ -1,5 +1,6 @@
 import type { ColorValue } from 'react-native';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabIcon, type TabName } from '@/components/TabIcon';
 import { colors, type as t } from '@/theme';
@@ -12,6 +13,10 @@ function icon(name: TabName) {
 }
 
 export default function TabsLayout() {
+  // Android dessine sous la barre de navigation du système : sans cette marge,
+  // les icônes descendent derrière elle.
+  const insets = useSafeAreaInsets();
+
   return (
     <Tabs
       screenOptions={{
@@ -23,8 +28,9 @@ export default function TabsLayout() {
           backgroundColor: colors.tabBar,
           borderTopColor: colors.separator,
           borderTopWidth: 1,
-          height: 76,
+          height: 76 + insets.bottom,
           paddingTop: 8,
+          paddingBottom: insets.bottom,
         },
         sceneStyle: { backgroundColor: colors.bg },
       }}>
