@@ -5,7 +5,7 @@ import {
   Inter_700Bold,
   useFonts,
 } from '@expo-google-fonts/inter';
-import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
+import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -27,7 +27,7 @@ export default function RootLayout() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
-    SpaceGrotesk_700Bold,
+    BarlowCondensed_700Bold,
   });
 
   // L'app apparaît en fondu, en remontant d'un cheveu. Court : on vient

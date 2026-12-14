@@ -80,6 +80,8 @@ export function ExerciseCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.separator,
     borderRadius: radius.card,
     padding: 14,
     gap: 4,

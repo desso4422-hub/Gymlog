@@ -43,7 +43,7 @@ function SetRowBase({ set, index, previous, isRecord, onChange, onToggle, onLong
         </Text>
         {isRecord ? (
           <View style={styles.record}>
-            <Icon name="trophy" color={colors.accent} size={14} strokeWidth={2} />
+            <Icon name="trophy" color={colors.ok} size={14} strokeWidth={2} />
             <Text style={styles.recordText}>Record</Text>
           </View>
         ) : null}
@@ -86,7 +86,7 @@ function SetRowBase({ set, index, previous, isRecord, onChange, onToggle, onLong
         accessibilityLabel={`Valider la série ${index + 1}`}>
         <Icon
           name="check"
-          color={set.done ? colors.onAccent : colors.textMuted}
+          color={set.done ? colors.onOk : colors.textMuted}
           size={22}
           strokeWidth={3}
         />
@@ -107,21 +107,21 @@ const styles = StyleSheet.create({
     borderRadius: radius.field,
   },
   // Teinte verte très basse sur les séries validées, comme la maquette.
-  rowDone: { backgroundColor: 'rgba(163, 230, 53, 0.09)' },
+  rowDone: { backgroundColor: 'rgba(52, 211, 153, 0.09)' },
   index: { ...t.caption, width: 18, textAlign: 'center' },
   indexDone: { color: colors.text },
   previous: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
   previousText: { ...t.caption, flexShrink: 1 },
   record: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  recordText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.accent },
+  recordText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.ok },
   input: {
     width: 62,
     height: hitSize,
     borderRadius: radius.field,
     backgroundColor: colors.surfaceHigh,
     color: colors.text,
-    fontFamily: fonts.bold,
-    fontSize: 17,
+    fontFamily: fonts.display,
+    fontSize: 24,
     textAlign: 'center',
     padding: 0,
   },
@@ -133,5 +133,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkDone: { backgroundColor: colors.accent },
+  checkDone: { backgroundColor: colors.ok },
 });

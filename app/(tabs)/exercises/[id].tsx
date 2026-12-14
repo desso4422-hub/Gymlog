@@ -149,6 +149,8 @@ const styles = StyleSheet.create({
   tileLabel: { ...t.caption, fontSize: 12, marginTop: 4, textAlign: 'center' },
   chartCard: {
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.separator,
     borderRadius: radius.card,
     padding: 14,
     gap: 8,

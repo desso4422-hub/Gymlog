@@ -236,7 +236,9 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingBottom: spacing.gap, gap: spacing.cardGap },
-  card: { backgroundColor: colors.surface, borderRadius: radius.card, overflow: 'hidden' },
+  card: { backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.separator, borderRadius: radius.card, overflow: 'hidden' },
   row: { minHeight: 56, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10 },
   rowPressed: { backgroundColor: colors.surfaceHigh },
   rowText: { gap: 2, flexShrink: 1 },

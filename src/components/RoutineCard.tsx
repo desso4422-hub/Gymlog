@@ -54,6 +54,8 @@ export function RoutineCard({ routine, onStart, onDelete }: Props) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.separator,
     borderRadius: radius.card,
     padding: 16,
     gap: spacing.cardGap,

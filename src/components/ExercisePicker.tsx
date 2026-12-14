@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.field,
   },
-  rowOn: { backgroundColor: 'rgba(163, 230, 53, 0.12)' },
+  rowOn: { backgroundColor: 'rgba(255, 159, 28, 0.12)' },
   rowOnText: { color: colors.accent },
   empty: { marginTop: spacing.gap },
   create: { gap: 10, marginTop: spacing.gap },

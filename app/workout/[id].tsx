@@ -276,11 +276,11 @@ const styles = StyleSheet.create({
     height: hitSize,
     paddingHorizontal: 16,
     borderRadius: radius.buttonSm,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.ok,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  finishText: { fontFamily: fonts.bold, fontSize: 15, color: colors.onAccent },
+  finishText: { fontFamily: fonts.bold, fontSize: 15, color: colors.onOk },
   list: {
     padding: spacing.screenX,
     gap: spacing.cardGap,

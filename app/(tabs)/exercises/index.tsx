@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     fontSize: 11,
     color: colors.accent,
-    backgroundColor: 'rgba(163, 230, 53, 0.12)',
+    backgroundColor: 'rgba(255, 159, 28, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
