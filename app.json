@@ -7,14 +7,14 @@
     "icon": "./assets/images/icon.png",
     "scheme": "gymlog",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0b0b0f",
+    "backgroundColor": "#0E0F11",
     "ios": {
       "supportsTablet": false
     },
     "android": {
       "package": "com.desso.gymlog",
       "adaptiveIcon": {
-        "backgroundColor": "#0b0b0f",
+        "backgroundColor": "#FF9F1C",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -29,7 +29,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0b0b0f",
+          "backgroundColor": "#0E0F11",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200
         }
